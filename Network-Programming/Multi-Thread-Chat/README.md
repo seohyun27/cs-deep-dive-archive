@@ -1,7 +1,7 @@
 # 💬 Multi-Thread Chat Server with Private Messaging
 > **C언어와 Socket Programming을 활용한 멀티 스레드 기반의 1:1 귓속말 채팅 프로그램**
 
-[![Google Drive](https://img.shields.io/badge/Google%20Drive-Watch%20Demo%20Video-4285F4?style=for-the-badge&logo=googledrive&logoColor=white)](https://drive.google.com/file/d/17bwa8vEyuImeIk43u6zeR8jTpghrAkyO/view?usp=drive_link)
+[![YouTube](https://img.shields.io/badge/YouTube-Watch%20Demo%20Video-FF0000?style=for-the-badge&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=AL-x_f4D28Y)
 
 ## 📖 Overview
 기본적인 브로드캐스팅(전체 채팅)만 가능했던 채팅 서버 코드를 기반으로 **특정 사용자에게만 메시지를 보내는 1:1 귓속말 기능**을 직접 구현하여 확장한 프로젝트입니다.<br/>
