@@ -1,60 +1,96 @@
-# 🧠 Page Replacement Policy Simulator (GUI)
-> **다양한 페이지 교체 알고리즘(FIFO, LFU, MFU)과 직접 제안한 PFU 정책의 성능 비교 시뮬레이터**
+# Page Replacement Policy Simulator
 
-## 📖 Overview
-운영체제의 메모리 관리 기법인 <b>페이지 교체 정책(Page Replacement Policy)</b>들이 실제로 어떻게 동작하는지 시각적으로 확인하기 위해 개발한 Java Swing 애플리케이션입니다.<br/>
-기존의 정형화된 알고리즘 외, 확률적 접근을 사용하는 <b>페이지 교체 정책(Page Replacement Policy)</b> 정책을 직접 구현하여 성능 차이를 비교했습니다.
+FIFO, LFU, MFU와 직접 설계한 PFU 정책을 비교하는 Java Swing 기반 페이지 교체 시뮬레이터입니다.
+운영체제 수업 프로젝트로, 프로그램의 지역성(Locality)에 따라 각 정책의 성능이 어떻게 달라지는지 확인했습니다.
 
-* **Language:** Java 17
-* **Framework:** Java Swing (GUI)
-* **Policies:** FIFO, LFU, MFU, **PFU (Custom)**
+| 항목 | 내용 |
+|---|---|
+| 언어 · 환경 | Java 17, Java Swing |
+| 비교 정책 | FIFO, LFU, MFU, PFU(직접 설계) |
+| 평가 지표 | Fault Rate = Fault / (Hit + Fault) |
+| 보고서 | [보고서 PDF](./Report.pdf) |
 
-## 📷 Preview
-*동일한 조건(문자열: ABBBCDEFB, 프레임: 4)에서 정책별 실행 결과 비교입니다.*
+<br/>
+
+## PFU (Probabilistic Frequently Used)
+
+### 설계 배경
+- **LFU**는 참조 횟수가 적은 페이지를 내보냅니다. 지역성이 이동하면, 예전에 많이 쓰였던 페이지가 메모리에 계속 남아 교체를 방해할 수 있습니다.
+- **MFU**는 참조 횟수가 많은 페이지를 내보냅니다. 프로그램 전반에서 중요한 페이지를 너무 빨리 내보낼 수 있습니다.
+- 두 정책의 약점을 줄여 보기 위해, 둘 중 하나를 확률적으로 고르는 정책을 설계했습니다.
+
+### 동작 방식
+- 교체가 필요할 때, 메모리 안에서 참조 횟수가 가장 적은 페이지와 가장 많은 페이지를 찾습니다.
+- 둘 중 하나를 확률(`PFU_PROBABILITY = 0.5`)에 따라 골라 내보냅니다.
+- 특정 페이지가 계속 남는 것을 막기 위해 참조 횟수는 최대 10으로 제한했습니다. (모든 정책 공통)
+
+<br/>
+
+## Experiment
+
+지역성 조건을 네 가지로 나누고, 조건마다 참조 문자열 5개로 실행한 Fault Rate의 평균을 비교했습니다.
+
+| 조건 | 문자열 구성 | FIFO | LFU | MFU | PFU |
+|---|---|---|---|---|---|
+| 지역성 낮음 | 무작위 50자 | 85.20% | 88.00% | **83.20%** | 84.40% |
+| 지역성 보통 | 무작위 문자열에 A·B·C를 일정 간격으로 배치 | 80.00% | **64.00%** | 79.20% | 76.80% |
+| 지역성 높음 | A~H를 반복하고 일부 문자 삽입 | 48.68% | **39.08%** | 45.08% | 43.05% |
+| 지역성 이동 | 초반 A·B → 중반 C → 후반 D·E·F 위주 | 23.83% | 32.23% | 27.71% | **23.41%** |
+
+- 지역성이 낮을 때는 MFU, 높을 때는 LFU가 가장 낮은 Fault Rate를 보였습니다.
+- 지역성이 이동하는 조건에서는 LFU의 Fault Rate가 가장 높았습니다. 예전에 자주 참조된 페이지가 남아 교체를 방해한 것으로 보입니다.
+- PFU는 고정된 지역성 조건에서 대체로 LFU와 MFU 사이의 값을 보였고, 지역성이 이동하는 조건에서 평균이 가장 낮았습니다.
+
+### 결과 해석의 한계
+- 지역성 이동 조건에서 PFU(23.41%)와 FIFO(23.83%)의 차이는 0.42%p로 매우 작습니다.
+- PFU는 확률적 정책이라 같은 입력에서도 실행할 때마다 결과가 달라집니다. 예를 들어 `ABBBCDEFB`, 프레임 4에서 77.78%와 66.67%가 모두 나왔습니다. 이번 실험은 문자열마다 한 번씩만 실행해, 이 차이를 PFU의 우위로 단정하기는 어렵습니다.
+- 직접 만든 짧은 문자열과 프레임 4라는 제한된 조건에서 진행한 실험입니다.
+- 개선 방향으로는 문자열마다 반복 실행해 평균과 분산을 함께 보는 것, 그리고 선택 확률을 0.5 외의 값으로 바꿔 비교하는 것을 고려했습니다.
+
+<br/>
+
+## Preview
+
+동일한 조건(참조 문자열 `ABBBCDEFB`, 프레임 4)에서 정책별 실행 결과입니다.
 
 <table border="0">
   <tr>
     <td align="center" width="50%">
       <img width="100%" src="https://github.com/user-attachments/assets/63a87d11-2568-47a4-b899-22115237c67f" alt="FIFO 결과"/>
-      <br>
-      <b>① FIFO Policy</b>
+      <br><b>FIFO</b>
     </td>
     <td align="center" width="50%">
       <img width="100%" src="https://github.com/user-attachments/assets/ceb06bce-6c92-49ea-b8f8-4573054243d4" alt="LFU 결과"/>
-      <br>
-      <b>② LFU Policy</b>
+      <br><b>LFU</b>
     </td>
   </tr>
   <tr>
     <td align="center" width="50%">
       <img width="100%" src="https://github.com/user-attachments/assets/eba70205-ce12-43db-8705-4dd7d49dc5a9" alt="MFU 결과"/>
-      <br>
-      <b>③ MFU Policy</b>
+      <br><b>MFU</b>
     </td>
     <td align="center" width="50%">
       <img width="100%" src="https://github.com/user-attachments/assets/9d56d5c8-e5a2-4afa-bfa4-0a7e742dece0" alt="PFU 결과"/>
-      <br>
-      <b>④ PFU Policy (Custom)</b>
+      <br><b>PFU</b>
     </td>
   </tr>
 </table>
 
-## 📂 Project Structure
-객체 지향 원리(OOP)에 따라 역할을 분리하여 구현했습니다.
+<br/>
 
-* **`src/Page.java`**: 페이지의 속성(ID, 참조 횟수, 적재 시간 등)을 정의한 데이터 클래스
-* **`src/Core.java`**: 교체 알고리즘의 핵심 로직(FIFO, LFU, MFU, PFU) 및 Page Fault/Hit 통계 계산 담당
-* **`src/GUI.java`**: 사용자 인터페이스 구현 및 시뮬레이션 실행 (Main Entry Point)
+## Project Structure
 
-## 💡 About PFU (Probabilistic Frequently Used)
-**모든 상황에 완벽한 알고리즘은 없다**는 가설 하에 제가 직접 설계한 실험적 정책입니다.
-* **개념:** 참조 횟수나 시간 등 특정규칙에만 얽매이지 않고 **확률적(Random) 요소**를 도입하여 교체 대상을 선정합니다.
-* **목적:** 지역성(Locality) 패턴이 불규칙하거나 예측하기 힘든 워크로드에서 기존 알고리즘 대비 어떤 효율을 보이는지 검증하기 위함입니다.
+| 파일 | 역할 |
+|---|---|
+| `src/Page.java` | 페이지 정보(ID, 데이터, 상태, 참조 횟수) |
+| `src/Core.java` | 정책별 교체 로직, Hit · Fault · Migration 집계와 Fault Rate 계산 |
+| `src/GUI.java` | 입력 화면과 실행 결과 표시 (실행 진입점) |
 
-## 🚀 How to Run
-별도의 설치 없이 Java가 설치된 환경에서 바로 실행 가능합니다.
+<br/>
 
-1. `src` 폴더 내의 **`GUI.java`** 파일을 컴파일 및 실행합니다.
-2. GUI 창이 뜨면 시뮬레이션 할 <b>참조 문자열(Reference String)</b>과 **프레임 수**를 설정합니다.
-3. 원하는 정책(FIFO, LFU, MFU, PFU)을 선택하고 **[실행]** 버튼을 누릅니다.
-4. GUI의 우측 창에서 **Page Hit, Migration, Fault 횟수**와 **Fault Rate** 결과를 확인합니다.
+## How to Run
+
+1. `src/GUI.java`를 컴파일하고 실행합니다.
+2. 참조 문자열과 프레임 수를 입력합니다.
+3. 정책(FIFO, LFU, MFU, PFU)을 선택하고 실행합니다.
+4. 오른쪽 화면에서 Hit, Migration, Fault 횟수와 Fault Rate를 확인합니다.
